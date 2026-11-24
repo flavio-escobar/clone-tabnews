@@ -109,6 +109,19 @@ async function hashPasswordInObject(userInputValues) {
   userInputValues.password = hashedPassword;
 }
 
+async function setFeatures(userId, features) {
+  const updatedUser = await runUpdateQuery(userId, features);
+  return updatedUser;
+
+  async function runUpdateQuery(userId, features) {
+    const results = await database.query({
+      text: `UPDATE users SET features = $2, updated_at = timezone('utc', now()) WHERE id = $1 RETURNING *;`,
+      values: [userId, features],
+    });
+    return results.rows[0];
+  }
+}
+
 async function runUpdateQuery(userWithNewValues) {
   const results = await database.query({
     text: `UPDATE users SET username = $1, email = $2, password = $3, updated_at = timezone('UTC', NOW()) WHERE id = $4 RETURNING *;`,
@@ -154,6 +167,7 @@ const user = {
   findOneById,
   findOneByEmail,
   update,
+  setFeatures,
 };
 
 export default user;

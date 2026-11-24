@@ -1,5 +1,6 @@
 import webserver from "infra/webserver";
 import activation from "models/activation.js";
+import user from "models/user.js";
 import orchestrator from "tests/orchestrator.js";
 import { getTokenSourceMapRange } from "typescript";
 
@@ -12,6 +13,7 @@ beforeAll(async () => {
 
 describe("Use case: Registration flow (all sucessful)", () => {
   let createUserResponseBody;
+  let activationTokenId;
   test("Create user account", async () => {
     const creatUserResponse = await fetch(
       "http://localhost:3000/api/v1/users",
@@ -51,7 +53,7 @@ describe("Use case: Registration flow (all sucessful)", () => {
     expect(lastEmail.subject).toBe("Ative sua conta no Pontos da Luli");
     expect(lastEmail.text).toContain("RegistrationFlow");
 
-    const activationTokenId = await orchestrator.extractUUID(lastEmail.text);
+    activationTokenId = await orchestrator.extractUUID(lastEmail.text);
 
     expect(lastEmail.text).toContain(
       `${webserver.origin}/cadastro/ativar/${activationTokenId}`,
@@ -64,7 +66,22 @@ describe("Use case: Registration flow (all sucessful)", () => {
     expect(activationTokenObject.used_at).toBe(null);
   });
 
-  test("Activate account", async () => {});
+  test("Activate account", async () => {
+    const activationResponse = await fetch(
+      `http://localhost:3000/api/v1/activations/${activationTokenId}`,
+      {
+        method: "PATCH",
+      },
+    );
+    expect(activationResponse.status).toBe(200);
+
+    const activationResponseBody = await activationResponse.json();
+
+    expect(Date.parse(activationResponseBody.used_at)).not.toBeNaN();
+
+    const activatedUser = await user.findOneByUsername("RegistrationFlow");
+    expect(activatedUser.features).toEqual(["create:session"]);
+  });
 
   test("Login", async () => {});
 
