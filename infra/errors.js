@@ -110,3 +110,22 @@ export class UnauthorizedError extends Error {
     };
   }
 }
+
+export class ForbiddenError extends Error {
+  constructor({ cause, message, action }) {
+    super(message || "Acesso Negado.", { cause });
+    this.name = "ForbiddenError";
+    this.action = action || "Verifique suas features antes de tente continuar.";
+    this.statusCode = 403;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      cause: this.cause?.message,
+      action: this.action,
+      statusCode: this.statusCode,
+    };
+  }
+}
