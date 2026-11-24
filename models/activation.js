@@ -28,15 +28,21 @@ ${webserver.origin}/cadastro/ativar/${activationToken.id}\n\nObrigado!`,
   });
 }
 
-async function findOneByUserId(userId) {
-  const newToken = await runSelectQuery(userId);
-  return newToken;
+async function findOneValidById(tokenId) {
+  const activationTokenObject = await runSelectQuery(tokenId);
+  return activationTokenObject;
 
-  async function runSelectQuery(userId) {
+  async function runSelectQuery(tokenId) {
     const results = await database.query({
-      text: `SELECT * FROM user_activation_tokens WHERE user_id = $1 LIMIT 1;`,
-      values: [userId],
+      text: `SELECT * FROM user_activation_tokens WHERE id = $1 AND expires_at > NOW() AND used_at IS NULL LIMIT 1;`,
+      values: [tokenId],
     });
+    if (results.rowCount === 0) {
+      throw new UnauthorizedError({
+        message: "The provided Token is invalid or has expired",
+        action: "Please generate a new token and try again",
+      });
+    }
     return results.rows[0];
   }
 }
@@ -44,7 +50,7 @@ async function findOneByUserId(userId) {
 const activation = {
   sendEmailToUser,
   create,
-  findOneByUserId,
+  findOneValidById,
 };
 
 export default activation;
