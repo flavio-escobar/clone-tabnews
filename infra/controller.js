@@ -28,7 +28,6 @@ function onErrorHandler(error, request, response) {
 
   if (error instanceof UnauthorizedError) {
     clearSessionCookie(response);
-
     return response.status(error.statusCode).json(error);
   }
 
@@ -121,7 +120,6 @@ const controller = {
   clearSessionCookie,
   injectAnonymousOrUser,
   canRequest,
-  ForbiddenError,
 };
 
 export default controller;
