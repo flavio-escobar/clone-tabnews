@@ -2,7 +2,6 @@ import orchestrator from "tests/orchestrator.js";
 import { version as uuidVersion } from "uuid";
 import user from "models/user.js";
 import password from "models/password.js";
-import activation from "models/activation.js";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -97,6 +96,42 @@ describe("PATCH api/v1/users/[username]", () => {
         message: "Username already exists",
         action: "Please use a different username",
         statusCode: 400,
+      });
+    });
+
+    test("With `userC` targeting `userA`", async () => {
+      await orchestrator.createUser({
+        username: "userA",
+      });
+
+      const createduserC = await orchestrator.createUser({
+        username: "userC",
+      });
+      const activateduserC = await orchestrator.activateUser(createduserC);
+      const sessionObject2 = await orchestrator.createSession(
+        activateduserC.id,
+      );
+
+      const response = await fetch("http://localhost:3000/api/v1/users/userA", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${sessionObject2.token}`,
+        },
+        body: JSON.stringify({
+          username: "userC", // Attempting to update to a duplicated username
+        }),
+      });
+
+      expect(response.status).toBe(403);
+
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        action:
+          "Verifique se você possui a feature necessária para atualizar outro usuário",
+        message: "Você não possui permissão para atualizar outro usuário",
+        name: "ForbiddenError",
+        statusCode: 403,
       });
     });
 
