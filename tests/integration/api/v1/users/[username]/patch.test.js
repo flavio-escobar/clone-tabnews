@@ -99,17 +99,17 @@ describe("PATCH api/v1/users/[username]", () => {
       });
     });
 
-    test("With `userC` targeting `userA`", async () => {
+    test("With `userB` targeting `userA`", async () => {
       await orchestrator.createUser({
         username: "userA",
       });
 
-      const createduserC = await orchestrator.createUser({
-        username: "userC",
+      const createdUserB = await orchestrator.createUser({
+        username: "userB",
       });
-      const activateduserC = await orchestrator.activateUser(createduserC);
+      const activatedUserB = await orchestrator.activateUser(createdUserB);
       const sessionObject2 = await orchestrator.createSession(
-        activateduserC.id,
+        activatedUserB.id,
       );
 
       const response = await fetch("http://localhost:3000/api/v1/users/userA", {
@@ -119,7 +119,7 @@ describe("PATCH api/v1/users/[username]", () => {
           Cookie: `session_id=${sessionObject2.token}`,
         },
         body: JSON.stringify({
-          username: "userC", // Attempting to update to a duplicated username
+          username: "userC",
         }),
       });
 
@@ -303,6 +303,54 @@ describe("PATCH api/v1/users/[username]", () => {
 
       expect(correctPasswordMatch).toBe(true);
       expect(incorrectPasswordMatch).toBe(false);
+    });
+  });
+
+  describe("Privileged user", () => {
+    test("With `update:user:others` targeting `defaultUser`", async () => {
+      const privilegedUser = await orchestrator.createUser();
+      const activatedPrivilegedUser =
+        await orchestrator.activateUser(privilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser.id,
+      );
+      await orchestrator.addFeaturesToUser(privilegedUser, [
+        "update:user:others",
+      ]);
+
+      const defaultUser = await orchestrator.createUser();
+
+      const response = await fetch(
+        `http://localhost:3000/api/v1/users/${defaultUser.username}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `session_id=${privilegedUserSession.token}`,
+          },
+          body: JSON.stringify({
+            username: "ChangedByPrivilegedUser",
+          }),
+        },
+      );
+
+      expect(response.status).toBe(200);
+
+      const responseBody = await response.json();
+      console.log(responseBody);
+      expect(responseBody).toEqual({
+        id: defaultUser.id,
+        username: "ChangedByPrivilegedUser",
+        email: defaultUser.email,
+        features: defaultUser.features,
+        password: responseBody.password,
+        created_at: responseBody.created_at,
+        updated_at: responseBody.updated_at,
+      });
+      expect(uuidVersion(responseBody.id)).toBe(4);
+      expect(Date.parse(responseBody.created_at)).not.toBeNaN();
+      expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
+      expect(responseBody.updated_at > responseBody.created_at);
     });
   });
 });
