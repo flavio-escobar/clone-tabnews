@@ -3,44 +3,73 @@ import orchestrator from "tests/orchestrator";
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
   await orchestrator.clearDatabase();
+  await orchestrator.runPendingMigrations();
 });
 
 describe("POST api/v1/migrations", () => {
   describe("Anonymous user", () => {
-    describe("Running pending migrations", () => {
-      test("For the first time", async () => {
-        const response1 = await fetch(
-          "http://localhost:3000/api/v1/migrations",
-          {
-            method: "POST",
-          },
-        );
-        const responseBody1 = await response1.json();
-        expect(Array.isArray(responseBody1)).toBe(true);
-        expect(responseBody1.length).toBeGreaterThan(0);
-        expect(response1.status).toBe(201);
+    test("Running pending migrations", async () => {
+      const response = await fetch("http://localhost:3000/api/v1/migrations", {
+        method: "POST",
       });
-      test("When there are no pending migrations", async () => {
-        const response2 = await fetch(
-          "http://localhost:3000/api/v1/migrations",
-          {
-            method: "POST",
-          },
-        );
-        const responseBody2 = await response2.json();
-        expect(Array.isArray(responseBody2)).toBe(true);
-        expect(responseBody2.length).toBe(0);
-        expect(response2.status).toBe(200);
+      expect(response.status).toBe(403);
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        name: "ForbiddenError",
+        message: "Você não possui permissão para executar essa ação",
+        action: 'verifique se seu usuario possui a feature "create:migration"',
+        statusCode: 403,
       });
-      //test("When the user tries to delete migrations", async () => {
-      //  const response3 = await fetch(
-      //    "http://localhost:3000/api/v1/migrations",
-      //    {
-      //      method: "DELETE",
-      //    },
-      //  );
-      //  expect(response3.status).toBe(405);
-      //});
+    });
+  });
+
+  describe("Default user", () => {
+    test("Running pending migrations", async () => {
+      const defaultUser = await orchestrator.createUser();
+      const activatedDefaultUser = await orchestrator.activateUser(defaultUser);
+      const defaultUserSession = await orchestrator.createSession(
+        activatedDefaultUser.id,
+      );
+      const response = await fetch("http://localhost:3000/api/v1/migrations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${defaultUserSession.token}`,
+        },
+      });
+      expect(response.status).toBe(403);
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        name: "ForbiddenError",
+        message: "Você não possui permissão para executar essa ação",
+        action: 'verifique se seu usuario possui a feature "create:migration"',
+        statusCode: 403,
+      });
+    });
+  });
+
+  describe("Privileged user", () => {
+    test("With `create:migration`", async () => {
+      const privilegedUser = await orchestrator.createUser();
+      const activatedPrivilegedUser =
+        await orchestrator.activateUser(privilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser.id,
+      );
+      await orchestrator.addFeaturesToUser(privilegedUser, [
+        "create:migration",
+      ]);
+
+      const response1 = await fetch("http://localhost:3000/api/v1/migrations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `session_id=${privilegedUserSession.token}`,
+        },
+      });
+      expect(response1.status).toBe(200);
+      const responseBody = await response1.json();
+      expect(Array.isArray(responseBody)).toBe(true);
     });
   });
 });
