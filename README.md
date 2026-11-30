@@ -1,3 +1,3 @@
-# clone-tabnews
+# Projeto Pontos da Luli
 
-É um clone do tabnews para estudo do curso.dev
+Este projeto visa o estudo junto coma criação de um projeto para compartilhamento de projetos de crochê.
