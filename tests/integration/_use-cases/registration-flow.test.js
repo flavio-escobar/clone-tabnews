@@ -1,7 +1,7 @@
-import webserver from "infra/webserver";
 import activation from "models/activation.js";
 import user from "models/user.js";
 import orchestrator from "tests/orchestrator.js";
+import webserver from "infra/webserver.js";
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -16,7 +16,7 @@ describe("Use case: Registration flow (all sucessful)", () => {
   let createSessionResponseBody;
   test("Create user account", async () => {
     const creatUserResponse = await fetch(
-      "http://localhost:3000/api/v1/users",
+      `${webserver.origin}/api/v1/users`,
       {
         method: "POST",
         headers: {
@@ -66,7 +66,7 @@ describe("Use case: Registration flow (all sucessful)", () => {
 
   test("Activate account", async () => {
     const activationResponse = await fetch(
-      `http://localhost:3000/api/v1/activations/${activationTokenId}`,
+      `${webserver.origin}/api/v1/activations/${activationTokenId}`,
       {
         method: "PATCH",
       },
@@ -87,7 +87,7 @@ describe("Use case: Registration flow (all sucessful)", () => {
 
   test("Login", async () => {
     const createSessionResponse = await fetch(
-      `http://localhost:3000/api/v1/sessions`,
+      `${webserver.origin}/api/v1/sessions`,
       {
         method: "POST",
         headers: {
@@ -107,7 +107,7 @@ describe("Use case: Registration flow (all sucessful)", () => {
   });
 
   test("Get user information", async () => {
-    const userResponse = await fetch("http://localhost:3000/api/v1/user", {
+    const userResponse = await fetch(`${webserver.origin}/api/v1/user`, {
       headers: {
         cookie: `session_id=${createSessionResponseBody.token}`,
       },
