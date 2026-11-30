@@ -44,7 +44,7 @@ describe("PATCH api/v1/users/[username]", () => {
     test("With non-existent `username`", async () => {
       const createdUser = await orchestrator.createUser();
       const activatedUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activatedUser.id);
+      const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/nonexistent`,
@@ -75,9 +75,7 @@ describe("PATCH api/v1/users/[username]", () => {
         username: "user2",
       });
       const activatedUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activatedUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activatedUser2);
 
       const response = await fetch(`${webserver.origin}/api/v1/users/user2`, {
         method: "PATCH",
@@ -110,9 +108,7 @@ describe("PATCH api/v1/users/[username]", () => {
         username: "userB",
       });
       const activatedUserB = await orchestrator.activateUser(createdUserB);
-      const sessionObject2 = await orchestrator.createSession(
-        activatedUserB.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activatedUserB);
 
       const response = await fetch(`${webserver.origin}/api/v1/users/userA`, {
         method: "PATCH",
@@ -146,9 +142,7 @@ describe("PATCH api/v1/users/[username]", () => {
         email: "user2emailduplicado@example.com",
       });
       const activatedUser2 = await orchestrator.activateUser(createdUser2);
-      const sessionObject2 = await orchestrator.createSession(
-        activatedUser2.id,
-      );
+      const sessionObject2 = await orchestrator.createSession(activatedUser2);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser2.username}`,
@@ -178,9 +172,7 @@ describe("PATCH api/v1/users/[username]", () => {
     test("With unique `username`", async () => {
       const createdUser1 = await orchestrator.createUser();
       const activatedUser1 = await orchestrator.activateUser(createdUser1);
-      const sessionObject1 = await orchestrator.createSession(
-        activatedUser1.id,
-      );
+      const sessionObject1 = await orchestrator.createSession(activatedUser1);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser1.username}`,
@@ -215,9 +207,7 @@ describe("PATCH api/v1/users/[username]", () => {
     test("With unique `email`", async () => {
       const createdUser1 = await orchestrator.createUser({});
       const activatedUser1 = await orchestrator.activateUser(createdUser1);
-      const sessionObject1 = await orchestrator.createSession(
-        activatedUser1.id,
-      );
+      const sessionObject1 = await orchestrator.createSession(activatedUser1);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser1.username}`,
@@ -258,7 +248,7 @@ describe("PATCH api/v1/users/[username]", () => {
         password: "newPassword123",
       });
       const activatedUser = await orchestrator.activateUser(createdUser);
-      const sessionObject = await orchestrator.createSession(activatedUser.id);
+      const sessionObject = await orchestrator.createSession(activatedUser);
 
       const response = await fetch(
         `${webserver.origin}/api/v1/users/${createdUser.username}`,
@@ -311,9 +301,7 @@ describe("PATCH api/v1/users/[username]", () => {
       const privilegedUser = await orchestrator.createUser();
       const activatedPrivilegedUser =
         await orchestrator.activateUser(privilegedUser);
-      const privilegedUserSession = await orchestrator.createSession(
-        activatedPrivilegedUser.id,
-      );
+      const privilegedUserSession = await orchestrator.createSession(activatedPrivilegedUser);
       await orchestrator.addFeaturesToUser(privilegedUser, [
         "update:user:others",
       ]);
