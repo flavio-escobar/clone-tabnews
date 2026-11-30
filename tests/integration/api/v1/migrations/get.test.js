@@ -28,7 +28,8 @@ describe("GET api/v1/migrations", () => {
     test("Retrieving pending migrations", async () => {
       const defaultUser = await orchestrator.createUser();
       const activatedDefaultUser = await orchestrator.activateUser(defaultUser);
-      const defaultUserSession = await orchestrator.createSession(activatedDefaultUser);
+      const defaultUserSession =
+        await orchestrator.createSession(activatedDefaultUser);
 
       const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
         method: "GET",
@@ -54,7 +55,9 @@ describe("GET api/v1/migrations", () => {
       const privilegedUser = await orchestrator.createUser();
       const activatedPrivilegedUser =
         await orchestrator.activateUser(privilegedUser);
-      const privilegedUserSession = await orchestrator.createSession(activatedPrivilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser,
+      );
       await orchestrator.addFeaturesToUser(privilegedUser, ["read:migration"]);
       const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
         method: "GET",

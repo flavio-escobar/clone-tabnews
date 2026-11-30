@@ -28,7 +28,8 @@ describe("POST api/v1/migrations", () => {
     test("Running pending migrations", async () => {
       const defaultUser = await orchestrator.createUser();
       const activatedDefaultUser = await orchestrator.activateUser(defaultUser);
-      const defaultUserSession = await orchestrator.createSession(activatedDefaultUser);
+      const defaultUserSession =
+        await orchestrator.createSession(activatedDefaultUser);
       const response = await fetch(`${webserver.origin}/api/v1/migrations`, {
         method: "POST",
         headers: {
@@ -52,7 +53,9 @@ describe("POST api/v1/migrations", () => {
       const privilegedUser = await orchestrator.createUser();
       const activatedPrivilegedUser =
         await orchestrator.activateUser(privilegedUser);
-      const privilegedUserSession = await orchestrator.createSession(activatedPrivilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser,
+      );
       await orchestrator.addFeaturesToUser(privilegedUser, [
         "create:migration",
       ]);

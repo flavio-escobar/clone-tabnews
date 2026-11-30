@@ -238,9 +238,11 @@ describe("PATCH api/v1/users/[username]", () => {
       expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
       expect(responseBody.updated_at > responseBody.created_at).toBe(true);
 
-      const userInDatabase = await user.findOneByUsername(createdUser.username);
+      const userInDatabase = await user.findOneByUsername(
+        createdUser1.username,
+      );
 
-      expect(userInDatabase.email).toBe("uniqueEmail2@curso.dev");
+      expect(userInDatabase.email).toBe("uniqueEmail2@example.com");
     });
 
     test("With new `password`", async () => {
@@ -301,7 +303,9 @@ describe("PATCH api/v1/users/[username]", () => {
       const privilegedUser = await orchestrator.createUser();
       const activatedPrivilegedUser =
         await orchestrator.activateUser(privilegedUser);
-      const privilegedUserSession = await orchestrator.createSession(activatedPrivilegedUser);
+      const privilegedUserSession = await orchestrator.createSession(
+        activatedPrivilegedUser,
+      );
       await orchestrator.addFeaturesToUser(privilegedUser, [
         "update:user:others",
       ]);

@@ -15,20 +15,17 @@ describe("Use case: Registration flow (all sucessful)", () => {
   let activationTokenId;
   let createSessionResponseBody;
   test("Create user account", async () => {
-    const creatUserResponse = await fetch(
-      `${webserver.origin}/api/v1/users`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: "RegistrationFlow",
-          email: "registration.flow@curso.dev",
-          password: "password123",
-        }),
+    const creatUserResponse = await fetch(`${webserver.origin}/api/v1/users`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({
+        username: "RegistrationFlow",
+        email: "registration.flow@curso.dev",
+        password: "password123",
+      }),
+    });
 
     expect(creatUserResponse.status).toBe(201);
 
